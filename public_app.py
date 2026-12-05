@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 from supabase import create_client
+import altair as alt
 
 
 # ---------------------------------------------------------
@@ -334,16 +335,37 @@ with practice_tab:
     st.markdown("### Weekly yardage progression")
     st.caption("Combined yardage across all training groups for each week.")
 
-    weekly_chart_df = pd.DataFrame(weekly_totals)
+        weekly_chart_df = pd.DataFrame(weekly_totals)
+
     if not weekly_chart_df.empty:
-        st.bar_chart(
-            weekly_chart_df,
-            x="Week",
-            y="Total Yards",
-            color=GOLD,
-            y_label="Total yards",
-            x_label="Season week",
+        weekly_chart_df["Week Number"] = (
+            weekly_chart_df["Week"]
+            .str.replace("Week ", "", regex=False)
+            .astype(int)
         )
+
+    weekly_chart_df = weekly_chart_df.sort_values("Week Number")
+
+        chart = alt.Chart(weekly_chart_df).mark_bar(
+            color=GOLD
+        ).encode(
+            x=alt.X(
+                "Week:N",
+                sort=weekly_chart_df["Week"].tolist(),
+                title="Season week"
+            ),
+            y=alt.Y(
+                "Total Yards:Q",
+                title="Total yards"
+            ),
+            tooltip=[
+                "Week:N",
+                alt.Tooltip("Total Yards:Q", format=",")
+            ]
+        ).properties(height=400)
+
+        st.altair_chart(chart, use_container_width=True)
+
     else:
         st.info("Weekly yardage will appear as practices are added.")
 
