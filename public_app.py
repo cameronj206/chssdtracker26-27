@@ -344,7 +344,7 @@ with practice_tab:
             .astype(int)
         )
 
-    weekly_chart_df = weekly_chart_df.sort_values("Week Number")
+weekly_chart_df = weekly_chart_df.sort_values("Week Number")
 
         chart = alt.Chart(weekly_chart_df).mark_bar(
             color=GOLD
