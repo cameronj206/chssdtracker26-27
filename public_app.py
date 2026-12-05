@@ -343,31 +343,39 @@ with practice_tab:
             .str.replace("Week ", "", regex=False)
             .astype(int)
         )
+    weekly_chart_df = pd.DataFrame(weekly_totals)
 
-weekly_chart_df = weekly_chart_df.sort_values("Week Number")
+if not weekly_chart_df.empty:
+    weekly_chart_df["Week Number"] = (
+        weekly_chart_df["Week"]
+        .str.replace("Week ", "", regex=False)
+        .astype(int)
+    )
 
-        chart = alt.Chart(weekly_chart_df).mark_bar(
-            color=GOLD
-        ).encode(
-            x=alt.X(
-                "Week:N",
-                sort=weekly_chart_df["Week"].tolist(),
-                title="Season week"
-            ),
-            y=alt.Y(
-                "Total Yards:Q",
-                title="Total yards"
-            ),
-            tooltip=[
-                "Week:N",
-                alt.Tooltip("Total Yards:Q", format=",")
-            ]
-        ).properties(height=400)
+    weekly_chart_df = weekly_chart_df.sort_values("Week Number")
 
-        st.altair_chart(chart, use_container_width=True)
+    chart = alt.Chart(weekly_chart_df).mark_bar(
+        color=GOLD
+    ).encode(
+        x=alt.X(
+            "Week:N",
+            sort=weekly_chart_df["Week"].tolist(),
+            title="Season week"
+        ),
+        y=alt.Y(
+            "Total Yards:Q",
+            title="Total yards"
+        ),
+        tooltip=[
+            "Week:N",
+            alt.Tooltip("Total Yards:Q", format=",")
+        ]
+    ).properties(height=400)
 
-    else:
-        st.info("Weekly yardage will appear as practices are added.")
+    st.altair_chart(chart, use_container_width=True)
+
+else:
+    st.info("Weekly yardage will appear as practices are added.")
 
 
     # Current calendar week's daily overview, directly below the season chart.
