@@ -2,9 +2,9 @@ from meet_public import render_public
 from datetime import date
 from pathlib import Path
 import pandas as pd
+import altair as alt
 import streamlit as st
 from supabase import create_client
-import altair as alt
 
 
 # ---------------------------------------------------------
@@ -335,47 +335,20 @@ with practice_tab:
     st.markdown("### Weekly yardage progression")
     st.caption("Combined yardage across all training groups for each week.")
 
-        weekly_chart_df = pd.DataFrame(weekly_totals)
-
+    weekly_chart_df = pd.DataFrame(weekly_totals)
     if not weekly_chart_df.empty:
         weekly_chart_df["Week Number"] = (
-            weekly_chart_df["Week"]
-            .str.replace("Week ", "", regex=False)
-            .astype(int)
+            weekly_chart_df["Week"].str.replace("Week ", "", regex=False).astype(int)
         )
-    weekly_chart_df = pd.DataFrame(weekly_totals)
-
-if not weekly_chart_df.empty:
-    weekly_chart_df["Week Number"] = (
-        weekly_chart_df["Week"]
-        .str.replace("Week ", "", regex=False)
-        .astype(int)
-    )
-
-    weekly_chart_df = weekly_chart_df.sort_values("Week Number")
-
-    chart = alt.Chart(weekly_chart_df).mark_bar(
-        color=GOLD
-    ).encode(
-        x=alt.X(
-            "Week:N",
-            sort=weekly_chart_df["Week"].tolist(),
-            title="Season week"
-        ),
-        y=alt.Y(
-            "Total Yards:Q",
-            title="Total yards"
-        ),
-        tooltip=[
-            "Week:N",
-            alt.Tooltip("Total Yards:Q", format=",")
-        ]
-    ).properties(height=400)
-
-    st.altair_chart(chart, use_container_width=True)
-
-else:
-    st.info("Weekly yardage will appear as practices are added.")
+        weekly_chart_df = weekly_chart_df.sort_values("Week Number")
+        chart = alt.Chart(weekly_chart_df).mark_bar(color=GOLD).encode(
+            x=alt.X("Week:N", sort=weekly_chart_df["Week"].tolist(), title="Season week"),
+            y=alt.Y("Total Yards:Q", title="Total yards"),
+            tooltip=[alt.Tooltip("Week:N"), alt.Tooltip("Total Yards:Q", format=",d")],
+        )
+        st.altair_chart(chart, use_container_width=True)
+    else:
+        st.info("Weekly yardage will appear as practices are added.")
 
 
     # Current calendar week's daily overview, directly below the season chart.
